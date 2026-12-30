@@ -189,6 +189,13 @@ describe('[nuxt-security] Rate Limiter', async () => {
     expect(res4.status).toBe(200)
     expect(res4.statusText).toBe('OK')
   })
+  it('isolates a parameterized base path from a warmed global bucket', async () => {
+    const headers = { 'X-Forwarded-For': '203.0.113.55' }
+    expect((await fetch('/', { headers })).status).toBe(200)
+    expect((await fetch('/accounts/alice', { headers })).status).toBe(200)
+    expect((await fetch('/accounts/alice?again', { headers })).status).toBe(429)
+    expect((await fetch('/', { headers })).status).toBe(200)
+  })
   it('does not let direct clients bypass limits by spoofing forwarded IPs', async () => {
     const first = await fetch('/spoof', { headers: { 'X-Forwarded-For': '198.51.100.1' } })
     const second = await fetch('/spoof', { headers: { 'X-Forwarded-For': '198.51.100.2' } })

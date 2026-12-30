@@ -23,6 +23,13 @@ describe('security route counters / 安全路由計數範圍', () => {
     }
   )
 
+  it.each(['/users/alice', '/users/alice/', '/users/alice?q=x', '/users/alice/sub'])('isolates parameterized limits at %s', path => {
+    getAppSecurityOptions()['/users/:id/**'] = { rateLimiter: { tokensPerInterval: 1 } }
+    expect(resolveSecurityRoute(event('/'))).toBe('/**')
+    expect(resolveSecurityRoute(event(path))).toBe('/users/:id/**')
+    expect(resolveSecurityRules(event(path)).rateLimiter).toMatchObject({ tokensPerInterval: 1 })
+  })
+
   it('lets an exact rule win over its wildcard', () => {
     getAppSecurityOptions()['/api/search'] = { rateLimiter: { tokensPerInterval: 1 } }
     expect(resolveSecurityRoute(event('/api/search'))).toBe('/api/search')

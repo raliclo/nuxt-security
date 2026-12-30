@@ -47,12 +47,8 @@ export function resolveSecurityRoute(event: H3Event) {
     const routeNames = Object.fromEntries(Object.entries(nitroAppSecurityOptions).map(([name]) => [name, { name }]))
     const router = createRouter<{ name: string }>({ routes: routeNames})
     const eventPathNoQuery = event.path.split('?')[0]
-    const match = eventPathNoQuery ? router.lookup(eventPathNoQuery) : undefined
-    // router.lookup('/foo') falls back to a parent catch-all instead of matching '/foo/**'
-    const baseCatchAll = eventPathNoQuery && match?.name.includes('/**')
-      ? routeNames[`${eventPathNoQuery.replace(/\/$/, '')}/**`]
-      : undefined
-    const route = (baseCatchAll ?? match)?.name ?? ''
+    // Use the same precedence for rules and counters. / 計數器沿用規則匹配順序。
+    const route = eventPathNoQuery ? toRouteMatcher(router).matchAll(eventPathNoQuery).at(-1)?.name ?? '' : ''
     event.context.security.route = route
   }
   return event.context.security.route

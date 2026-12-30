@@ -11,8 +11,8 @@ describe('request byte gate and replay / 請求 bytes 檢查與重播', async ()
     expect(await safe.json()).toEqual({ body: 'x'.repeat(32) })
     expect((await fetch('/api/echo', { method, body: 'x'.repeat(33) })).status).toBe(413)
   })
-  it('preserves raw Node stream consumers after inspection', async () => {
-    const res = await fetch('/api/raw', { method: 'POST', body: 'raw-stream-body' })
+  it.each(['/api/raw', '/api/raw?iterator'])('preserves raw Node stream consumers at %s', async path => {
+    const res = await fetch(path, { method: 'POST', body: 'raw-stream-body' })
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ body: 'raw-stream-body' })
   })

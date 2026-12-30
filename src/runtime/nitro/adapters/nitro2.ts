@@ -74,7 +74,7 @@ export async function enforceBodyLimit(event: H3Event, limit: number) {
   const body = Buffer.from(bytes)
   event._requestBody = body
   const replay = Readable.from(body.length ? [body] : [])
-  const streamMembers = new Set(['on', 'once', 'addListener', 'removeListener', 'off', 'pipe', 'unpipe', 'read', 'resume', 'pause', 'setEncoding', 'isPaused', 'readable', 'readableEnded', 'readableLength', '_readableState', Symbol.asyncIterator])
+  const streamMembers = new Set(['on', 'once', 'addListener', 'removeListener', 'off', 'pipe', 'unpipe', 'read', 'resume', 'pause', 'setEncoding', 'isPaused', 'readable', 'readableEnded', 'readableLength', '_readableState', 'iterator', Symbol.asyncIterator])
   event.node.req = new Proxy(request, {
     get(target, name) {
       const value = streamMembers.has(name) ? Reflect.get(replay, name, replay) : Reflect.get(target, name, target)

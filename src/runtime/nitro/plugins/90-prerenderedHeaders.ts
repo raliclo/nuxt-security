@@ -1,4 +1,5 @@
 import { defineNitroPlugin, onPageHtml, onPageResponse, onResponse, useStorage } from '#nuxt-security/server'
+import { getKeyFromName } from '../../../utils/headers'
 import { savePrerenderedHeaders } from '../../../utils/prerenderedHeaders'
 import { resolveSecurityRules } from '../context'
 
@@ -31,7 +32,12 @@ export default defineNitroPlugin(async(nitroApp) => {
       const rules = resolveSecurityRules(event)
       const path = event.path.split('?')[0]
       if (rules.enabled && rules.ssg && rules.ssg.nitroHeaders && !rules.ssg.dynamicNonce && collected[path]) {
-        for (const [name, value] of Object.entries(collected[path])) headers.set(name, value)
+        for (const [name, value] of Object.entries(collected[path])) {
+          const key = getKeyFromName(name)
+          if (headers.get(name) != null || (key && (rules.headers === false || rules.headers?.[key] === false))) continue
+          if (key === 'contentSecurityPolicy' && rules.contentSecurityPolicyReportOnly) continue
+          headers.set(name, value)
+        }
       }
     })
   }

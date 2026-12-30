@@ -10,6 +10,7 @@ export default defineNuxtConfig({
     }
   },
   routeRules: {
+    '/accounts/:id/**': { security: { rateLimiter: { tokensPerInterval: 1 } } },
     '/spoof': { security: { rateLimiter: { tokensPerInterval: 1, trustProxy: false } } },
     '/test': {
       security: {

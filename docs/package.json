@@ -23,11 +23,17 @@
   },
   "type": "module",
   "resolutions": {
-    "**/readdir-glob/minimatch": "^11.0.5",
+    "tar": "^8.0.2",
+    "ws": "^8.23.0",
+    "node-forge": "^1.6.0",
+    "**/readdir-glob/minimatch": "^11.0.10",
     "**/zod": "^4.6.7"
   },
   "overrides": {
-    "readdir-glob": { "minimatch": "^11.0.5" },
+    "tar": "^8.0.2",
+    "ws": "^8.23.0",
+    "node-forge": "^1.6.0",
+    "readdir-glob": { "minimatch": "^11.0.10" },
     "zod": "$zod"
   }
 }
